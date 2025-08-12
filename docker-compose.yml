@@ -1,0 +1,40 @@
+services:
+  emias:
+    build: emias-app
+    image: emias-app
+    container_name: emias-app
+    ports:
+      - "8081:8080"
+    depends_on:
+      - db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/emias
+      - SPRING_DATASOURCE_USERNAME=emiasuser
+      - SPRING_DATASOURCE_PASSWORD=N1VSIGHd
+
+
+  token-updater:
+    build: token-updater
+    image: token-updater
+    container_name: token-updater
+    depends_on:
+      - db
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/emias
+      - SPRING_DATASOURCE_USERNAME=emiasuser
+      - SPRING_DATASOURCE_PASSWORD=N1VSIGHd
+
+  db:
+    image: postgres:16.1
+    container_name: emias_postgres
+    ports:
+      - "6541:5432"
+    environment:
+      - POSTGRES_PASSWORD=N1VSIGHd
+      - POSTGRES_USER=emiasuser
+      - POSTGRES_DB=emias
+    healthcheck:
+      test: pg_isready -q -d $$POSTGRES_DB -U $$POSTGRES_USER
+      timeout: 5s
+      interval: 5s
+      retries: 10
